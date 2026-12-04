@@ -154,7 +154,7 @@ dialog{overflow:auto}
   <header>
    <h1>The Gentle Advent</h1>
    <p class="sub">Twenty-five days of 10 to 20 minute workouts you can do anywhere: home, a friend's place, even the bar. Mostly gentle, with a few challenge days. Open today's door, then tap the window for the routine.</p>
-   <div class="ctl"><button class="pill" id="bmus" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg><span>Play carols</span></button><button class="pill" id="bsfx" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Sounds on</span></button></div>
+   <div class="ctl"><button class="pill" id="bmus" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg><span>Play carols</span></button><button class="pill" id="bsfx" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Sounds on</span></button><button class="pill" id="bnext" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z" fill="currentColor"/></svg><span>Next song</span></button></div>
    <p class="np" id="np" aria-live="polite"></p>
   </header>
   <div class="grid" id="grid"></div>
@@ -173,7 +173,7 @@ dialog{overflow:auto}
   </div>
  </main>
  <div class="below">
-  <p>Go at your own pace. Every move can be made smaller: sit down, shorten the range, or skip it. If you have health concerns, check with your doctor first. Everyone gets 3 easy swaps for days they'd rather skip. Doors, ticks and swaps are saved in your own browser only.</p>
+  <p>Go at your own pace. Every move can be made smaller: sit down, shorten the range, or skip it. If you have health concerns, check with your doctor first. Everyone gets 3 easy swaps for days they'd rather skip. Doors, ticks and swaps are saved in your own browser only. Music: United States Air Force Band recordings, public domain.</p>
   <span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="reset" type="button">Start over</button></span>
  </div>
 </div>
@@ -280,7 +280,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clear
 
 grid.addEventListener("click",e=>{const b=e.target.closest(".door");if(!b)return;const d=+b.dataset.d;
  if(d>avail()){sfx.locked();b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(mo===10?`The calendar starts December 1st. No peeking!`:`Door ${d} opens on December ${d}. No peeking!`);return}
- if(!st.opened.includes(d)){st.opened.push(d);save();paint();sfx.open();burst(b);if(W[d-1].h&&!swapped(d))toast(`Day ${d} is a challenge day! Tap it for details.`);return}
+ if(!st.opened.includes(d)){st.opened.push(d);save();paint();sfx.open(d);burst(b);if(W[d-1].h&&!swapped(d))toast(`Day ${d} is a challenge day! Tap it for details.`);return}
  sfx.bell();show(d)});
 
 const dlg=$("dlg");let cur=1,armed=false;
@@ -301,7 +301,7 @@ function swapUI(){const b=$("dswap"),sl=swapsLeft();
  else if(sl<=0){b.disabled=true;b.textContent="No easy swaps left";$("dsw").textContent="You've used all 3 swaps. You've got this!"}
  else{b.disabled=false;b.textContent=armed?"Tap again to confirm":"Swap for an easier one";$("dsw").textContent=`Not feeling it? Trade today for a gentler workout. ${sl} of ${MAXSWAP} swaps left, and a swap can't be undone.`}}
 $("de").addEventListener("change",e=>{const i=+e.target.dataset.i,k=pkey(cur),a=st.prog[k]||(st.prog[k]=[]);
- if(e.target.checked){if(!a.includes(i))a.push(i)}else a.splice(a.indexOf(i),1);sfx.tick(e.target.checked);
+ if(e.target.checked){if(!a.includes(i))a.push(i)}else a.splice(a.indexOf(i),1);sfx.tick(e.target.checked,a.length);
  const T=total(wk(cur));
  if(a.length>=T&&!st.done.includes(cur)){st.done.push(cur);toast("Every set done. Nice work!");sfx.done();burst(dlg.querySelector(".dh"),1);$("ddone").textContent="Done! Tap to undo";$("ddone").classList.add("done-on")}
  save();paint();bar()});
@@ -358,56 +358,79 @@ function fxTick(){fctx.clearRect(0,0,fc.width,fc.height);parts=parts.filter(p=>+
  for(const p of parts){p.vy+=.18;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;fctx.globalAlpha=1-p.life/p.max;fctx.fillStyle=p.c;star(p.x,p.y,p.r,p.rot)}
  fctx.globalAlpha=1;if(parts.length)requestAnimationFrame(fxTick);else{fxOn=false;fctx.clearRect(0,0,fc.width,fc.height)}}
 
-/* sound: everything is synthesised, nothing to download */
+/* sound effects are synthesised in the browser; the carols are real recordings in music/ */
 const PK="gentle-advent-prefs";let pref={sfx:true,music:true};
 try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){}
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify(pref))}catch(e){}};
-let ac=null,master=null,musicBus=null;
-function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);musicBus=ac.createGain();musicBus.gain.value=.35;musicBus.connect(master)}catch(e){return null}}
+let ac=null,master=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.8;const comp=ac.createDynamicsCompressor();master.connect(comp).connect(ac.destination)}catch(e){return null}}
  if(ac.state==="suspended")ac.resume();return ac}
 const hz=n=>{const m=/^([A-G])(#?)(\d)$/.exec(n),i={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]?1:0);return 440*2**((i+12*(+m[3]+1)-69)/12)};
-function bell(f,t,vol=.25,dur=1.6,out=master){const g=ac.createGain();g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- [[1,1],[2.76,.35],[5.4,.12],[2,.25]].forEach(([m,a])=>{const o=ac.createOscillator(),og=ac.createGain();o.type="sine";o.frequency.value=f*m;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+dur)})}
-function noise(t,dur,f0,f1,vol,type="bandpass",out=master){const len=Math.ceil(ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
- const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=buf;fl.type=type;fl.Q.value=1.2;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
- g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl).connect(g).connect(out);s.start(t)}
-function tone(f,t,dur,vol,type="triangle"){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(master);o.start(t);o.stop(t+dur)}
+function env(t,vol,a,dur){const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(master);return g}
+function bell(f,t,vol=.25,dur=1.6){const g=env(t,vol,.004,dur);
+ [[1,1],[2.76,.35],[5.4,.12],[2,.25]].forEach(([m,a])=>{const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=f*m;og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+dur)})}
+let nbuf=null;
+function noise(t,dur,f0,f1,vol,type="bandpass",q=1.2){if(!nbuf){nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=env(t,vol,.003,dur);s.buffer=nbuf;s.loop=true;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ s.connect(fl).connect(g);s.start(t,Math.random());s.stop(t+dur+.05)}
+function osc(type,f0,f1,t,dur,vol,lp=0){const o=ac.createOscillator(),g=env(t,vol,.01,dur);o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+ if(lp){const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl).connect(g)}else o.connect(g);o.start(t);o.stop(t+dur+.05)}
+/* building blocks */
+function sleigh(t,n=12,span=.5,vol=.12){for(let i=0;i<n;i++){const u=t+Math.random()*span;noise(u,.05,7000+Math.random()*3000,9000,vol,"bandpass",6);bell(2600+Math.random()*1800,u,vol*.35,.25)}}
+function harp(t,notes,step=.07,vol=.16){notes.forEach((n,i)=>{bell(hz(n),t+i*step,vol,1.4);osc("triangle",hz(n),hz(n),t+i*step,.5,vol*.6)})}
+function brass(t,notes,dur,vol=.09){notes.forEach(n=>{osc("sawtooth",hz(n),hz(n)*1.002,t,dur,vol,1800);osc("sawtooth",hz(n)*1.004,hz(n)*1.004,t,dur,vol*.6,1400)})}
+function roll(t,dur,vol=.25){for(let u=0;u<dur;u+=.035)noise(t+u,.05,900,700,vol*(.3+.7*u/dur),"bandpass",.8)}
+function cymbal(t,vol=.18){noise(t,1.4,9000,6000,vol,"highpass",.5)}
+function creak(t){osc("sawtooth",110,70,t,.28,.05,700);noise(t+.05,.3,2400,500,.35)}
+const PENTA=["C5","D5","E5","G5","A5","C6","D6","E6","G6","A6","C7","D7","E7","G7","A7","C7"];
+const on=()=>pref.sfx&&audio();
 const sfx={
- open(){if(!pref.sfx||!audio())return;const t=ac.currentTime;noise(t,.35,2500,500,.5);["C6","E6","G6","C7"].forEach((n,i)=>bell(hz(n),t+.18+i*.08,.16,1.4))},
- locked(){if(!pref.sfx||!audio())return;const t=ac.currentTime;tone(140,t,.15,.5);tone(120,t+.13,.18,.45)},
- tick(on){if(!pref.sfx||!audio())return;bell(hz(on?"G5":"D5"),ac.currentTime,.18,.6)},
- bell(){if(!pref.sfx||!audio())return;bell(hz("E6"),ac.currentTime,.12,1.2)},
- done(){if(!pref.sfx||!audio())return;const t=ac.currentTime;["C5","E5","G5","C6","E6","G6"].forEach((n,i)=>bell(hz(n),t+i*.09,.2,2));noise(t,.9,6000,9000,.12,"highpass")},
- whoosh(){if(!pref.sfx||!audio())return;noise(ac.currentTime,.5,300,3000,.4)}};
+ open(d){if(!on())return;duck();const t=ac.currentTime;creak(t);sleigh(t+.15,14,.55);harp(t+.25,["C5","E5","G5","C6","E6","G6","C7"],.06);
+  if(W[d-1].h&&!swapped(d)){roll(t+.7,.9);brass(t+1.6,["C3","G3","C4","E4"],1.1,.1);cymbal(t+1.6)}
+  if(d===25){brass(t+.9,["C4","E4","G4"],.18);brass(t+1.1,["C4","E4","G4","C5"],1.4);cymbal(t+1.1,.12);sleigh(t+1.1,30,1.4)}},
+ locked(){if(!on())return;const t=ac.currentTime;osc("triangle",150,90,t,.18,.4);bell(hz("A5"),t+.05,.12,.4);bell(hz("F5"),t+.2,.12,.6);sleigh(t,5,.25,.06)},
+ tick(yes,k=1){if(!on())return;const t=ac.currentTime;
+  if(yes){osc("sine",1100,320,t,.09,.25);bell(hz(PENTA[Math.min(k-1,PENTA.length-1)]),t+.02,.2,1);sleigh(t,4,.15,.08)}else osc("triangle",420,260,t,.15,.18)},
+ bell(){if(!on())return;const t=ac.currentTime;noise(t,.18,1500,3500,.18);bell(hz("E6"),t+.08,.1,1.2);bell(hz("B6"),t+.16,.06,1)},
+ close(){if(!on())return;const t=ac.currentTime;noise(t,.15,3000,1200,.12);bell(hz("G5"),t,.08,.8)},
+ done(){if(!on())return;duck(3);const t=ac.currentTime;roll(t,.45,.2);brass(t+.5,["G4","C5","E5"],.16,.1);brass(t+.7,["C4","G4","C5","E5","G5"],1.6,.1);cymbal(t+.7,.15);
+  sleigh(t+.7,36,1.6,.1);harp(t+.8,["C6","D6","E6","G6","A6","C7","E7","G7"],.05,.1)},
+ whoosh(){if(!on())return;const t=ac.currentTime;noise(t,.5,300,4000,.4);harp(t+.25,["G7","E7","C7","G6","E6","C6"],.05,.08)}};
 
-/* carols: public-domain tunes played as a music box with sleigh bells */
-const SONGS=[
- {n:"Jingle Bells",bpm:150,s:"E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 E4 1 D4 1 D4 1 E4 1 D4 2 G4 2 E4 1 E4 1 E4 2 E4 1 E4 1 E4 2 E4 1 G4 1 C4 1.5 D4 .5 E4 4 F4 1 F4 1 F4 1.5 F4 .5 F4 1 E4 1 E4 1 E4 .5 E4 .5 G4 1 G4 1 F4 1 D4 1 C4 4"},
- {n:"Deck the Halls",bpm:132,s:"G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 E4 1.5 D4 .5 C4 1 B3 1 C4 2 G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 D4 .5 E4 .5 F4 .5 D4 .5 E4 1.5 D4 .5 C4 1 B3 1 C4 2 D4 1.5 E4 .5 F4 1 D4 1 E4 1.5 F4 .5 G4 1 D4 1 E4 .5 F#4 .5 G4 1 A4 .5 B4 .5 C5 1 B4 1 A4 1 G4 2 G4 1.5 F4 .5 E4 1 D4 1 C4 1 D4 1 E4 1 C4 1 A4 .5 A4 .5 A4 .5 A4 .5 G4 1.5 F4 .5 E4 1 D4 1 C4 2"},
- {n:"We Wish You a Merry Christmas",bpm:150,s:"D4 1 G4 1 G4 .5 A4 .5 G4 .5 F#4 .5 E4 1 C4 1 E4 1 A4 1 A4 .5 B4 .5 A4 .5 G4 .5 F#4 1 D4 1 D4 1 B4 1 B4 .5 C5 .5 B4 .5 A4 .5 G4 1 E4 1 D4 .5 D4 .5 E4 1 A4 1 F#4 1 G4 2"},
- {n:"O Christmas Tree",bpm:96,s:"D4 .75 G4 .5 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .5 B4 .25 B4 1.5 A4 .5 B4 .5 C5 .5 F#4 1 A4 1 G4 1 D4 .75 G4 .5 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .5 B4 .25 B4 1.5 A4 .5 B4 .5 C5 .5 F#4 1 A4 1 G4 2"}];
-SONGS.forEach(s=>{const a=s.s.split(" ");s.notes=[];for(let i=0;i<a.length;i+=2)s.notes.push([a[i],+a[i+1]])});
-let mTimer=null,song=0,ni=0,nextT=0,beat=0;
-function startMusic(){if(mTimer||!audio())return;song=song%SONGS.length;ni=0;nextT=ac.currentTime+.1;beat=0;nowPlaying();mTimer=setInterval(sched,80)}
-function stopMusic(){clearInterval(mTimer);mTimer=null;$("np").textContent=""}
-function nowPlaying(){$("np").textContent="Now playing: "+SONGS[song].n}
-function sched(){const S=SONGS[song],spb=60/S.bpm;
- while(nextT<ac.currentTime+.3){
-  if(ni>=S.notes.length){song=(song+1)%SONGS.length;ni=0;nextT+=spb*2;nowPlaying();return}
-  const [n,d]=S.notes[ni++];bell(hz(n),nextT,.3,Math.max(.8,d*spb*1.6),musicBus);bell(hz(n)/2,nextT,.08,d*spb*1.4,musicBus);
-  const end=nextT+d*spb;while(beat<end){if(beat>=nextT-1e-3)noise(beat,.12,7000,9000,.05,"highpass",musicBus);beat+=spb}
-  nextT=end}}
+/* real recordings: United States Air Force Band (public domain) */
+const TRACKS=[
+ ["jingle-bells","Jingle Bells","Air Force Band of Mid-America"],
+ ["deck-the-halls","Deck the Halls","Air Force Singing Sergeants"],
+ ["carol-of-the-bells","Carol of the Bells","Air Force Band of the Rockies"],
+ ["we-wish-you","We Wish You a Merry Christmas","Air Force Band of Mid-America"],
+ ["o-christmas-tree","O Christmas Tree","Airmen of Note, US Air Force Band"],
+ ["joy-to-the-world","Joy to the World","Air Force Band of Mid-America"],
+ ["waltz-of-the-flowers","Waltz of the Flowers (The Nutcracker)","US Air Force Band"]];
+const VOL=.5,mus=new Audio();mus.preload="none";mus.volume=VOL;let tr=0,fails=0;
+function load(){const T=TRACKS[tr];mus.src="music/"+T[0]+".mp3"}
+function nowPlaying(){const T=TRACKS[tr];$("np").textContent=`Now playing: ${T[1]}, ${T[2]}`}
+function startMusic(){if(!pref.music||document.hidden)return;if(!mus.src)load();
+ const p=mus.play();if(p&&p.then)p.then(()=>{nowPlaying()}).catch(()=>{if(mus.paused)$("np").textContent="Tap anywhere to start the carols"})}
+function stopMusic(){mus.pause();$("np").textContent=""}
+function nextSong(){tr=(tr+1)%TRACKS.length;load();startMusic()}
+mus.addEventListener("ended",()=>{fails=0;nextSong()});
+mus.addEventListener("error",()=>{if(++fails<TRACKS.length)nextSong()});
+mus.addEventListener("playing",()=>{fails=0;nowPlaying()});
+let dk;function duck(s=1.5){if(mus.paused)return;mus.volume=VOL*.35;clearTimeout(dk);dk=setTimeout(()=>{mus.volume=VOL},s*1000)}
 function ctlUI(){$("bmus").setAttribute("aria-pressed",pref.music);$("bmus").lastChild.textContent=pref.music?"Pause carols":"Play carols";
+ $("bnext").hidden=!pref.music;
  $("bsfx").setAttribute("aria-pressed",pref.sfx);$("bsfx").lastChild.textContent=pref.sfx?"Sounds on":"Sounds off"}
 $("bmus").onclick=()=>{pref.music=!pref.music;savePref();pref.music?startMusic():stopMusic();ctlUI()};
-/* carols start on their own; browsers only allow sound after the first tap, so we also start on that tap */
-function kick(e){if(e&&e.target.closest&&e.target.closest("#bmus"))return;if(pref.music&&!document.hidden)startMusic()}
-for(const ev of ["pointerdown","keydown","touchend"])document.addEventListener(ev,kick,{capture:true});
-if(pref.music){try{audio();if(ac&&ac.state==="running")startMusic();else{$("np").textContent="Tap anywhere to start the carols";if(ac)ac.resume().then(()=>{if(ac.state==="running"&&pref.music)startMusic()}).catch(()=>{})}}catch(e){}}
-/* silence everything when the page is hidden or closed */
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopMusic();if(ac)ac.suspend()}else if(pref.music){audio();startMusic()}});
-addEventListener("pagehide",()=>{stopMusic();if(ac){ac.close();ac=null}});
+$("bnext").onclick=()=>{nextSong()};
 $("bsfx").onclick=()=>{pref.sfx=!pref.sfx;savePref();ctlUI();sfx.bell()};
+/* carols start on their own; browsers only allow sound after the first tap, so we also start on that tap */
+function kick(e){if(e&&e.target.closest&&e.target.closest("#bmus,#bnext"))return;audio();if(pref.music&&mus.paused)startMusic()}
+for(const ev of ["pointerdown","keydown","touchend"])document.addEventListener(ev,kick,{capture:true});
+startMusic();
+/* silence everything when the page is hidden or closed */
+document.addEventListener("visibilitychange",()=>{if(document.hidden){mus.pause();if(ac)ac.suspend()}else{if(ac)ac.resume();startMusic()}});
+addEventListener("pagehide",()=>{mus.pause();if(ac){ac.close();ac=null}});
+dlg.addEventListener("close",()=>sfx.close());
 ctlUI();
 
 paint();
