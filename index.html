@@ -400,12 +400,10 @@ const sfx={
 /* real recordings: United States Air Force Band (public domain) */
 const TRACKS=[
  ["jingle-bells","Jingle Bells","Air Force Band of Mid-America"],
- ["deck-the-halls","Deck the Halls","Air Force Singing Sergeants"],
  ["carol-of-the-bells","Carol of the Bells","Air Force Band of the Rockies"],
  ["we-wish-you","We Wish You a Merry Christmas","Air Force Band of Mid-America"],
- ["o-christmas-tree","O Christmas Tree","Airmen of Note, US Air Force Band"],
  ["joy-to-the-world","Joy to the World","Air Force Band of Mid-America"],
- ["waltz-of-the-flowers","Waltz of the Flowers (The Nutcracker)","US Air Force Band"]];
+ ];
 const VOL=.5,mus=new Audio();mus.preload="none";mus.volume=VOL;let tr=0,fails=0;
 function load(){const T=TRACKS[tr];mus.src="music/"+T[0]+".mp3"}
 function nowPlaying(){const T=TRACKS[tr];$("np").textContent=`Now playing: ${T[1]}, ${T[2]}`}
