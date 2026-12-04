@@ -162,7 +162,7 @@ dialog{overflow:auto}
   <p class="tip" id="dtip"></p>
   <div class="acts">
    <button class="btn" id="ddone" type="button">Mark as done</button>
-   <span style="display:flex;gap:10px"><button class="btn ghost" id="dprev" type="button">Previous day</button><button class="btn ghost" id="dnext" type="button">Next day</button></span>
+   <button class="btn ghost" id="dclose" type="button">Back to the calendar</button>
   </div>
   <div class="swap"><button class="btn soft" id="dswap" type="button">Swap for an easier one</button><span id="dsw"></span></div>
  </div>
@@ -262,7 +262,6 @@ function show(d){cur=d;armed=false;const w=wk(d),p=PAPER[ORDER.indexOf(d)%PAPER.
  $("de").innerHTML=w.x.map((x,e)=>`<li><div class="row">${esc(x[0])}<span>${esc(x[1])}</span></div><small>${esc(x[2])}</small>${isRest(x)?"":`<div class="sets">${Array.from({length:r},(_,k)=>{const id=e*r+k;return `<label><input type="checkbox" data-i="${id}"${got.has(id)?" checked":""}>${r>1?`Round ${k+1}`:"Done"}</label>`}).join("")}</div>`}</li>`).join("");
  $("dtip").textContent="Tip: "+w.tip;
  const dn=st.done.includes(d);$("ddone").textContent=dn?"Done! Tap to undo":"Mark whole day done";$("ddone").classList.toggle("done-on",dn);
- const a=avail();$("dprev").disabled=d<=1;$("dnext").disabled=d>=a;
  swapUI();bar();
  if(!dlg.open)dlg.showModal()}
 function swapUI(){const b=$("dswap"),sl=swapsLeft();
@@ -278,12 +277,9 @@ $("dswap").onclick=()=>{if(swapped(cur)||swapsLeft()<=0)return;
  if(!armed){armed=true;swapUI();return}
  st.swaps[cur]=Object.keys(st.swaps).length;const i=st.done.indexOf(cur);if(i>=0)st.done.splice(i,1);
  save();paint();show(cur);toast(`Swapped! ${swapsLeft()} easy swap${swapsLeft()===1?"":"s"} left.`)};
-$("dx").onclick=()=>dlg.close();
+$("dx").onclick=$("dclose").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("ddone").onclick=()=>{const i=st.done.indexOf(cur);if(i<0){st.done.push(cur);toast("Nice work! Another door down.")}else st.done.splice(i,1);save();paint();const y=dlg.querySelector(".db").scrollTop;show(cur);dlg.querySelector(".db").scrollTop=y};
-const go=n=>{if(n<1||n>avail())return;if(!st.opened.includes(n)){st.opened.push(n);save();paint()}show(n)};
-$("dprev").onclick=()=>go(cur-1);$("dnext").onclick=()=>go(cur+1);
-dlg.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
 let rArm=false;
 $("reset").onclick=()=>{if(!rArm){rArm=true;$("reset").textContent="Tap again to erase everything";setTimeout(()=>{rArm=false;$("reset").textContent="Start over"},4000);return}
  rArm=false;st={opened:[],done:[],peek:false,swaps:{},prog:{}};save();paint();$("reset").textContent="Start over";toast("Fresh start! All doors closed, ticks cleared and 3 swaps restored.")};
