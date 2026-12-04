@@ -238,9 +238,16 @@ const KEY="gentle-advent-2026",MAXSWAP=3;
 let st={opened:[],done:[],swaps:{},prog:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const now=new Date(),mo=now.getMonth(),dd=now.getDate();
-const today=mo===11?dd:0;
+/* the date comes from the web server's clock, so changing the phone's date can't open doors early */
+let skew=0,mo,dd,today;
+function setDate(){const n=new Date(Date.now()+skew);mo=n.getMonth();dd=n.getDate();today=mo===11?dd:0}
+setDate();
 const avail=()=>(mo===11?Math.min(dd,25):mo===10?0:25);
+async function serverTime(){try{const r=await fetch("thumb.png?t="+Date.now(),{method:"HEAD",cache:"no-store"}),h=r.headers.get("date"),t=h&&Date.parse(h);
+ if(t){skew=t-Date.now();setDate();paint()}}catch(e){}}
+serverTime();
+setInterval(()=>{const a=avail();setDate();if(avail()!==a)paint()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)serverTime()});
 const $=id=>document.getElementById(id);
 const grid=$("grid");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
