@@ -153,7 +153,7 @@ dialog{overflow:auto}
  </main>
  <div class="below">
   <p>Go at your own pace. Every move can be made smaller: sit down, shorten the range, or skip it. If you have health concerns, check with your doctor first. Everyone gets 3 easy swaps for days they'd rather skip. Doors, ticks and swaps are saved in your own browser only.</p>
-  <span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="peek" type="button">Peek at every day</button><button class="btn ghost" id="reset" type="button">Start over</button></span>
+  <span style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn ghost" id="reset" type="button">Start over</button></span>
  </div>
 </div>
 
@@ -213,12 +213,12 @@ const LAYOUT={1:"t",6:"w",8:"w",12:"w",15:"t",18:"t",20:"w",24:"w",25:"b"};
 const ORDER=[7,18,3,25,12,1,21,9,15,4,23,16,10,5,20,13,2,24,8,19,14,11,22,6,17];
 const PAPER=[["#b3202f","#e9bd55"],["#1d5e3a","#e9bd55"],["#f4e7c9","#b3202f","#b3202f55"],["#24477a","#f4e7c9"],["#7c1622","#f4e7c9"],["#2c6e49","#f4e7c9"]];
 const KEY="gentle-advent-2026",MAXSWAP=3;
-let st={opened:[],done:[],peek:false,swaps:{},prog:{}};
+let st={opened:[],done:[],swaps:{},prog:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const now=new Date(),mo=now.getMonth(),dd=now.getDate();
 const today=mo===11?dd:0;
-const avail=()=>st.peek?25:(mo===11?Math.min(dd,25):mo===10?0:25);
+const avail=()=>(mo===11?Math.min(dd,25):mo===10?0:25);
 const $=id=>document.getElementById(id);
 const grid=$("grid");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -245,7 +245,6 @@ function paint(){
  $("dots").innerHTML=Array.from({length:25},(_,i)=>`<i class="${st.done.includes(i+1)?"d":st.opened.includes(i+1)?"o":""}" title="Day ${i+1}"></i>`).join("");
  const sl=swapsLeft();
  $("ptxt").textContent=`${st.opened.length} of 25 opened · ${st.done.length} done · ${sl} easy swap${sl===1?"":"s"} left`;
- $("peek").textContent=st.peek?"Back to one day at a time":"Peek at every day";
 }
 let tt;
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
@@ -286,8 +285,7 @@ dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("ddone").onclick=()=>{const i=st.done.indexOf(cur);if(i<0){st.done.push(cur);toast("Nice work! Another door down.")}else st.done.splice(i,1);save();paint();const y=dlg.querySelector(".db").scrollTop;show(cur);dlg.querySelector(".db").scrollTop=y};
 let rArm=false;
 $("reset").onclick=()=>{if(!rArm){rArm=true;$("reset").textContent="Tap again to erase everything";setTimeout(()=>{rArm=false;$("reset").textContent="Start over"},4000);return}
- rArm=false;st={opened:[],done:[],peek:false,swaps:{},prog:{}};save();paint();$("reset").textContent="Start over";toast("Fresh start! All doors closed, ticks cleared and 3 swaps restored.")};
-$("peek").onclick=()=>{st.peek=!st.peek;save();paint();toast(st.peek?"All doors unlocked. Open them whenever you like.":"Back to one door a day.")};
+ rArm=false;st={opened:[],done:[],swaps:{},prog:{}};save();paint();$("reset").textContent="Start over";toast("Fresh start! All doors closed, ticks cleared and 3 swaps restored.")};
 
 /* stars and moon printed on the card */
 const sky=$("sky");let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
