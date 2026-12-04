@@ -352,9 +352,8 @@ function fxTick(){fctx.clearRect(0,0,fc.width,fc.height);parts=parts.filter(p=>+
  fctx.globalAlpha=1;if(parts.length)requestAnimationFrame(fxTick);else{fxOn=false;fctx.clearRect(0,0,fc.width,fc.height)}}
 
 /* sound: everything is synthesised, nothing to download */
-const PK="gentle-advent-prefs";let pref={sfx:true,music:false};
+const PK="gentle-advent-prefs";let pref={sfx:true,music:true};
 try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){}
-pref.music=false;
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify(pref))}catch(e){}};
 let ac=null,master=null,musicBus=null;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.7;master.connect(ac.destination);musicBus=ac.createGain();musicBus.gain.value=.35;musicBus.connect(master)}catch(e){return null}}
@@ -382,7 +381,7 @@ const SONGS=[
  {n:"O Christmas Tree",bpm:96,s:"D4 .75 G4 .5 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .5 B4 .25 B4 1.5 A4 .5 B4 .5 C5 .5 F#4 1 A4 1 G4 1 D4 .75 G4 .5 G4 .25 G4 1.5 A4 .5 B4 .75 B4 .5 B4 .25 B4 1.5 A4 .5 B4 .5 C5 .5 F#4 1 A4 1 G4 2"}];
 SONGS.forEach(s=>{const a=s.s.split(" ");s.notes=[];for(let i=0;i<a.length;i+=2)s.notes.push([a[i],+a[i+1]])});
 let mTimer=null,song=0,ni=0,nextT=0,beat=0;
-function startMusic(){if(!audio())return;song=song%SONGS.length;ni=0;nextT=ac.currentTime+.1;beat=0;nowPlaying();mTimer=setInterval(sched,80)}
+function startMusic(){if(mTimer||!audio())return;song=song%SONGS.length;ni=0;nextT=ac.currentTime+.1;beat=0;nowPlaying();mTimer=setInterval(sched,80)}
 function stopMusic(){clearInterval(mTimer);mTimer=null;$("np").textContent=""}
 function nowPlaying(){$("np").textContent="Now playing: "+SONGS[song].n}
 function sched(){const S=SONGS[song],spb=60/S.bpm;
@@ -393,7 +392,14 @@ function sched(){const S=SONGS[song],spb=60/S.bpm;
   nextT=end}}
 function ctlUI(){$("bmus").setAttribute("aria-pressed",pref.music);$("bmus").lastChild.textContent=pref.music?"Pause carols":"Play carols";
  $("bsfx").setAttribute("aria-pressed",pref.sfx);$("bsfx").lastChild.textContent=pref.sfx?"Sounds on":"Sounds off"}
-$("bmus").onclick=()=>{pref.music=!pref.music;pref.music?startMusic():stopMusic();ctlUI()};
+$("bmus").onclick=()=>{pref.music=!pref.music;savePref();pref.music?startMusic():stopMusic();ctlUI()};
+/* carols start on their own; browsers only allow sound after the first tap, so we also start on that tap */
+function kick(e){if(e&&e.target.closest&&e.target.closest("#bmus"))return;if(pref.music&&!document.hidden)startMusic()}
+for(const ev of ["pointerdown","keydown","touchend"])document.addEventListener(ev,kick,{capture:true});
+if(pref.music){try{audio();if(ac&&ac.state==="running")startMusic();else{$("np").textContent="Tap anywhere to start the carols";if(ac)ac.resume().then(()=>{if(ac.state==="running"&&pref.music)startMusic()}).catch(()=>{})}}catch(e){}}
+/* silence everything when the page is hidden or closed */
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopMusic();if(ac)ac.suspend()}else if(pref.music){audio();startMusic()}});
+addEventListener("pagehide",()=>{stopMusic();if(ac){ac.close();ac=null}});
 $("bsfx").onclick=()=>{pref.sfx=!pref.sfx;savePref();ctlUI();sfx.bell()};
 ctlUI();
 
