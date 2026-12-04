@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gentle Advent Workouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, cosy, nostalgic — the paper calendar on the fridge, not a fitness app.
+   IDEA: a printed cardboard Advent calendar with perforated doors you pry open.
+   PICTURE: a snowy night village printed on the card; doors scattered in jumbled order; open flaps hang on their hinges.
+   COLOUR and TYPE: midnight blue scene, berry red, evergreen, gold foil numbers, snow white; Mountains of Christmas + Nunito.
+   LAYOUT: card fills the screen, title printed in the sky, door grid, progress row and village at the foot; details in a paper card dialog. */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d6,#0b1220);--ink:light-dark(#2a1d17,#f4ecdf);--night:#13264b;--night2:#0b1834;--red:#b3202f;--green:#1d5e3a;--gold:#e9bd55;--snow:#fbf8f1;--cream:#f4e7c9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(circle at 20% 10%,light-dark(#fff8,#fff1) 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,light-dark(#fff8,#fff1) 0 2px,transparent 3px);background-size:46px 46px,62px 62px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(12px,3vw,36px) max(3vw,10px) 40px}
+.card{position:relative;border-radius:10px;overflow:hidden;background:linear-gradient(var(--night2),var(--night) 55%,#2c4f86);color:var(--snow);
+  box-shadow:0 2px 0 #0003,0 30px 60px -20px #0009,inset 0 0 0 6px #ffffff12;padding:clamp(18px,3vw,36px) clamp(12px,3vw,36px) 0}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(37deg,#fff 0 1px,transparent 1px 4px),repeating-linear-gradient(-53deg,#000 0 1px,transparent 1px 5px)}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.moon{position:absolute;top:22px;right:4%;width:clamp(36px,7vw,74px);aspect-ratio:1;border-radius:50%;background:#fbf3d9;box-shadow:0 0 40px #fbf3d977;opacity:.95}
+header{position:relative;text-align:center;padding:4px 8px 22px}
+h1{font:700 clamp(36px,7vw,72px)/1.02 "Mountains of Christmas",Georgia,serif;margin:0;color:var(--gold);text-wrap:balance;
+  text-shadow:0 2px 0 #7a5410,0 0 24px #e9bd5555}
+.sub{margin:10px auto 0;max-width:36em;font-size:17px;color:#dfe7f5}
+.grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:clamp(92px,13vw,132px);grid-auto-flow:dense;gap:clamp(8px,1.4vw,14px);perspective:1400px}
+.w{grid-column:span 2}.t{grid-row:span 2}.b{grid-column:span 2;grid-row:span 2}
+.door{position:relative;border:0;padding:0;margin:0;background:none;cursor:pointer;font:inherit;color:inherit;border-radius:4px;transform-style:preserve-3d}
+.door:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.inside{position:absolute;inset:0;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center;
+  background:radial-gradient(circle at 50% 40%,#fff6dc,#f3d58f 70%,#d9a94d);color:#3b230f;box-shadow:inset 0 4px 14px #0007,inset 0 0 0 2px #0003}
+.inside svg{width:clamp(30px,40%,58px);height:auto;aspect-ratio:1;color:var(--red);--acc:#fff;filter:drop-shadow(0 2px 1px #0003)}
+.inside b{font-size:14px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.inside small{font-size:13px;opacity:.75}
+.b .inside b,.w .inside b{font-size:16px}
+.flap{position:absolute;inset:0;transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.4,.5,1);z-index:2}
+.ff,.fb{position:absolute;inset:0;border-radius:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ff{background:radial-gradient(circle at 30% 20%,#ffffff2a,transparent 60%),var(--p);box-shadow:0 3px 6px #0006,inset 0 0 0 1px #ffffff22;display:grid;place-items:center;overflow:hidden}
+.ff::before{content:"";position:absolute;inset:6px;border:2px dashed var(--perf,#ffffff66);border-radius:3px}
+.ff::after{content:"";position:absolute;right:8px;top:8px;width:14px;height:14px;background:var(--gold);opacity:.8;
+  clip-path:polygon(50% 0,61% 38%,100% 38%,68% 61%,79% 100%,50% 76%,21% 100%,32% 61%,0 38%,39% 38%)}
+.fb{transform:rotateY(180deg);background:repeating-linear-gradient(90deg,#d8c7a4 0 3px,#cfbd98 3px 6px);box-shadow:inset 0 0 0 1px #0002}
+.num{position:relative;font:700 clamp(34px,6vw,58px)/1 "Mountains of Christmas",Georgia,serif;color:var(--n,var(--gold));text-shadow:0 2px 0 #0005}
+.b .num{font-size:clamp(56px,10vw,96px)}
+.door.open .flap{transform:rotateY(-112deg)}.door.open{z-index:3}
+.door.locked .ff{filter:saturate(.85)}
+.door.today .ff{box-shadow:0 0 0 3px var(--gold),0 0 22px #e9bd55aa}
+.door.done .inside::after{content:"Done";position:absolute;top:6px;left:6px;background:var(--green);color:#fff;font-size:12px;font-weight:800;padding:1px 8px;border-radius:99px}
+.door.shake .flap{animation:shake .45s}
+@keyframes shake{25%{transform:rotateY(-6deg)}50%{transform:rotateY(2deg)}75%{transform:rotateY(-3deg)}}
+.foot{position:relative;margin:24px -40px 0;height:clamp(120px,18vw,190px)}
+.foot svg{position:absolute;inset:0;width:100%;height:100%}
+.prog{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-weight:800;color:#24314d;font-size:15px;padding:0 50px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#c9d4e6;box-shadow:inset 0 1px 2px #0003}
+.dots i.o{background:var(--gold)}.dots i.d{background:var(--green)}
+.below{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center;margin-top:18px;font-size:15px}
+.below p{margin:0;max-width:44em}
+.btn{font:800 15px Nunito,sans-serif;border:0;border-radius:99px;padding:11px 20px;min-height:44px;cursor:pointer;background:var(--red);color:#fff;box-shadow:0 3px 0 #6c1019}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;transition:.3s;background:var(--red);color:#fff;font-weight:800;padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px #0006;z-index:20;max-width:90vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+dialog{border:0;padding:0;border-radius:8px;width:min(560px,94vw);max-height:92vh;background:var(--snow);color:#2a1d17;box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#0b1834cc}
+.dh{background:var(--p,var(--red));color:#fff;padding:20px 22px 18px;position:relative;display:flex;gap:16px;align-items:center}
+.dh .num{font-size:64px;color:var(--gold)}
+.dh h2{margin:0;font-size:clamp(22px,5vw,28px);line-height:1.1;text-wrap:balance}
+.dh p{margin:4px 0 0;opacity:.9;font-size:15px}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:#0003;color:#fff;border-radius:50%;font-size:24px;cursor:pointer}
+.db{padding:18px 22px 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips span{background:#efe3c8;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+ol.ex{list-style:none;margin:0;padding:0;counter-reset:e}
+ol.ex li{counter-increment:e;padding:10px 0 10px 40px;border-top:1px dashed #cdbb97;position:relative}
+ol.ex li::before{content:counter(e);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:800}
+.row span{white-space:nowrap;color:var(--red)}
+ol.ex small{display:block;font-size:14px;color:#5a4a3c}
+.tip{margin:14px 0 0;background:#e7f0e3;border-radius:8px;padding:10px 14px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:space-between}
+.acts .btn.ghost{color:#2a1d17}
+.done-on{background:var(--green);box-shadow:0 3px 0 #0d3520}
+@media(max-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(80px,22vw,110px)}.inside small{display:none}.inside b{font-size:13px}.foot{margin:18px -20px 0;height:150px}.dots i{width:9px;height:9px}.prog{font-size:14px;padding:0 24px}.moon{top:12px;right:12px;width:30px}.sub{font-size:15px;padding:0 18px}}
+@media(prefers-reduced-motion:reduce){.flap{transition:none}.door.shake .flap{animation:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-star" viewBox="0 0 24 24"><polygon fill="currentColor" points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/></symbol>
+ <symbol id="i-tree" viewBox="0 0 24 24"><polygon fill="#1d5e3a" points="12,2 18,10 15,10 20,17 4,17 9,10 6,10"/><rect x="10.5" y="17" width="3" height="4" fill="#7a4a22"/><circle cx="10" cy="12" r="1.2" fill="currentColor"/><circle cx="14" cy="14.5" r="1.2" fill="currentColor"/><circle cx="12.5" cy="8" r="1" fill="#e9bd55"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path fill="#d9a12f" d="M12 3c-3.3 0-6 2.7-6 6v4l-2 4h16l-2-4V9c0-3.3-2.7-6-6-6z"/><circle cx="12" cy="19.5" r="2" fill="#b07a12"/><path d="M8 2.5 12 4l4-1.5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+ <symbol id="i-candy" viewBox="0 0 24 24"><path d="M9 21V8a4 4 0 0 1 8 0v1" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M9 21V8a4 4 0 0 1 8 0v1" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="2.2 2.2"/></symbol>
+ <symbol id="i-stocking" viewBox="0 0 24 24"><path fill="currentColor" d="M8 4h7v8l3 3.5a3.6 3.6 0 0 1-5.2 5L7 15.5V4z"/><rect x="7" y="2" width="9" height="4" rx="1" fill="#fff"/></symbol>
+ <symbol id="i-ornament" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7" fill="currentColor"/><rect x="10" y="4.5" width="4" height="3" fill="#d9a12f"/><path d="M5.5 13c4 2 9 2 13 0" stroke="#e9bd55" stroke-width="1.6" fill="none"/><circle cx="9.5" cy="11.5" r="1.4" fill="#fff9"/></symbol>
+ <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="11" fill="#1d5e3a"/><rect x="2.5" y="7" width="19" height="4" fill="#2a7a4d"/><rect x="11" y="7" width="2" height="14" fill="currentColor"/><path d="M12 7c-2-4-6-3-4 0zM12 7c2-4 6-3 4 0z" fill="currentColor"/></symbol>
+ <symbol id="i-snow" viewBox="0 0 24 24"><g stroke="#2c5aa0" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></g></symbol>
+ <symbol id="i-mug" viewBox="0 0 24 24"><rect x="4" y="9" width="12" height="12" rx="2" fill="currentColor"/><path d="M16 11h2a3 3 0 0 1 0 6h-2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 3c-1 2 1 2 0 4M12 3c-1 2 1 2 0 4" stroke="#7a5a3a" stroke-width="1.5" fill="none"/><rect x="4" y="13" width="12" height="2" fill="#fff"/></symbol>
+ <symbol id="i-mitten" viewBox="0 0 24 24"><path fill="currentColor" d="M8 18V11c0-3 1.7-6 4.6-6S17 8 17 11v7z"/><path fill="currentColor" d="M8.5 14 5 11.3a1.7 1.7 0 0 1 2.1-2.6L9 10.5z"/><rect x="7.5" y="18" width="10" height="4" rx="1" fill="#fff"/></symbol>
+ <symbol id="i-candle" viewBox="0 0 24 24"><rect x="9" y="10" width="6" height="11" fill="currentColor"/><path d="M12 3c2 2.5 2 4.5 0 6-2-1.5-2-3.5 0-6z" fill="#f0a71c"/><rect x="6" y="20" width="12" height="2" rx="1" fill="#d9a12f"/></symbol>
+ <symbol id="i-ginger" viewBox="0 0 24 24"><path fill="#b8732f" d="M12 2.5a3.5 3.5 0 0 1 2.2 6.2H19a2 2 0 0 1 0 4h-3.5l2.6 6a2 2 0 0 1-3.6 1.6L12 16l-2.5 4.3a2 2 0 0 1-3.6-1.6l2.6-6H5a2 2 0 0 1 0-4h4.8A3.5 3.5 0 0 1 12 2.5z"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><path d="M10.6 6.8q1.4 1 2.8 0" stroke="#fff" fill="none" stroke-width=".9"/></symbol>
+</svg>
+
+<div class="wrap">
+ <main class="card" id="card">
+  <svg class="sky" id="sky" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <canvas id="snow" class="sky" aria-hidden="true"></canvas>
+  <div class="moon" aria-hidden="true"></div>
+  <header>
+   <h1>The Gentle Advent</h1>
+   <p class="sub">Twenty-five days of easy, low-energy workouts for friends. Open today's door, then tap the window behind it for the full routine.</p>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="foot" aria-hidden="false">
+   <svg viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 80 Q120 40 250 70 T520 60 T780 50 T1000 70 V190 H0z" fill="#dbe6f4"/>
+    <g fill="#14325a">
+     <path d="M70 90 l30-26 30 26v44H70z"/><path d="M150 96 l22-20 22 20v38h-44z"/>
+     <path d="M830 88 l34-30 34 30v46h-68z"/><path d="M905 100 l20-18 20 18v34h-40z"/>
+     <polygon points="230,110 248,70 266,110"/><polygon points="250,118 272,66 294,118"/><polygon points="720,112 742,64 764,112"/>
+    </g>
+    <g fill="#f6cd62"><rect x="88" y="98" width="9" height="10"/><rect x="104" y="98" width="9" height="10"/><rect x="166" y="104" width="10" height="10"/><rect x="852" y="96" width="10" height="10"/><rect x="868" y="96" width="10" height="10"/><rect x="920" y="106" width="9" height="9"/></g>
+    <path d="M0 118 Q200 96 420 112 T800 106 T1000 112 V190 H0z" fill="#f4f8fd"/>
+   </svg>
+   <div class="prog"><div class="dots" id="dots"></div><span id="ptxt"></span></div>
+  </div>
+ </main>
+ <div class="below">
+  <p>Go at your own pace. Every move can be made smaller: sit down, shorten the range, or skip it. If you have health concerns, check with your doctor first. Your opened doors and check marks are saved in this browser only.</p>
+  <button class="btn ghost" id="peek" type="button">Peek at every day</button>
+ </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <div class="dh" id="dh"><span class="num" id="dn"></span><div><h2 id="dt"></h2><p id="ds"></p></div><button class="x" id="dx" type="button" aria-label="Close">&times;</button></div>
+ <div class="db">
+  <div class="chips" id="dc"></div>
+  <ol class="ex" id="de"></ol>
+  <p class="tip" id="dtip"></p>
+  <div class="acts">
+   <button class="btn" id="ddone" type="button">Mark as done</button>
+   <span style="display:flex;gap:10px"><button class="btn ghost" id="dprev" type="button">Previous day</button><button class="btn ghost" id="dnext" type="button">Next day</button></span>
+  </div>
+ </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const W=[
+ {t:"Wake-Up Snow Angels",i:"snow",m:8,r:2,f:"Shoulders and posture",s:"A slow, standing start to the month",x:[["Standing snow angels","10 slow","Arms sweep from your sides up overhead and back down, like making a snow angel standing up."],["Shoulder rolls","10 back, 10 forward","Big, lazy circles. Let your shoulders drop away from your ears."],["March in place","1 minute","Easy pace, lift knees only as high as feels nice."],["Gentle neck tilts","5 each side","Ear toward shoulder, pause, breathe, switch."]],tip:"Do this before your morning coffee and you're done before the kettle boils."},
+ {t:"Candy Cane Calves",i:"candy",m:8,r:2,f:"Lower legs and ankles",s:"Hold the counter, enjoy the view",x:[["Calf raises","12","Hold a counter. Rise onto your toes, lower slowly."],["Ankle circles","8 each way, each foot","Seated or standing. Draw a slow circle with your toes."],["Toe taps","20 total","Tap toes forward one foot at a time, like keeping time to a carol."],["Side reach","5 each side","Reach one arm up and over, like hanging a candy cane on a high branch."]],tip:"Calf raises are perfect while waiting for the microwave."},
+ {t:"Wall Wreath Push-Ups",i:"ornament",m:9,r:2,f:"Chest and arms",s:"Push-ups, the friendly way",x:[["Wall push-ups","8","Hands on the wall at shoulder height, step back a little, bend elbows toward the wall and push away."],["Arm circles","10 small, 10 big","Arms out wide. Small circles first, then large."],["Doorway chest opener","20 seconds","Forearm on a door frame, gently step through until the chest stretches."],["Shoulder blade squeeze","10","Squeeze your shoulder blades together and hold for two counts."]],tip:"Step your feet closer to the wall to make it even easier."},
+ {t:"Chimney Chair Squats",i:"stocking",m:10,r:2,f:"Legs",s:"Sit down, stand up, repeat",x:[["Sit-to-stand","8","From a sturdy chair, stand all the way up, then sit down slowly. Use your hands if you like."],["Seated knee lifts","10 each leg","Sit tall and lift one knee toward your chest."],["Seated march","1 minute","Stay in the chair and march your feet."],["Seated hamstring stretch","20 seconds each","Straighten one leg out, heel on the floor, lean forward a little."]],tip:"Slow down the sitting part. That's where the gentle strength lives."},
+ {t:"Reindeer Walk",i:"tree",m:10,r:3,f:"Easy cardio",s:"Three short rounds of marching",x:[["March in place","1 minute","Swing your arms like you're leading the sleigh."],["Step touch","1 minute","Step right, tap left foot in; step left, tap right foot in."],["Heel digs","30 seconds","Tap one heel forward, then the other."],["Rest","30 seconds","Shake out your hands and breathe."]],tip:"Put on one festive song per round."},
+ {t:"Ornament Reach",i:"ornament",m:8,r:2,f:"Mobility",s:"Reach for the top branches",x:[["Overhead reach","8 each arm","Reach one arm up high, then the other, like hanging ornaments."],["Side bends","6 each side","Hands on hips, slide sideways a little and come back."],["Torso twists","10 total","Feet planted, turn gently side to side, arms loose."],["Forward fold","20 seconds","Knees soft, let your upper body hang toward the floor."]],tip:"Breathe out as you reach. It makes everything feel softer."},
+ {t:"Stocking Stretch",i:"stocking",m:10,r:1,f:"Flexibility",s:"A long, cosy stretch",x:[["Hip circles","8 each way","Hands on hips, draw slow circles."],["Standing quad stretch","30 seconds each","Hold a wall, bend one knee and hold your ankle (or a sock) behind you."],["Hamstring stretch","30 seconds each","Heel on a low step, hinge forward with a long back."],["Calf stretch at the wall","30 seconds each","Step one foot back, heel down, lean into the wall."],["Cross-body shoulder stretch","20 seconds each","Pull one arm gently across your chest."]],tip:"Do it in fuzzy socks. That's the rule."},
+ {t:"Gingerbread Balance",i:"ginger",m:8,r:2,f:"Balance",s:"Steady as a cookie on a cooling rack",x:[["Single-leg stand","20 seconds each","Hold a counter if you need to. Try letting go for a second or two."],["Heel-to-toe walk","10 steps","Walk a straight line, heel touching toes."],["Leg swings","8 each leg","Hold a wall, swing one leg forward and back gently."],["Tree pose","15 seconds each","Rest your foot on your ankle or calf (not the knee)."]],tip:"Look at one fixed spot. Balance gets easier straight away."},
+ {t:"Gift Wrap Twists",i:"gift",m:9,r:2,f:"Core",s:"Seated and standing twists",x:[["Seated twists","10 total","Sit tall, hands on chest, turn side to side."],["Standing punches","20 total","Soft, slow punches across your body."],["Seated knee to elbow","8 each side","Lift one knee and bring the opposite elbow toward it."],["Seated side bend","5 each side","One hand on the chair, reach the other overhead."]],tip:"Keep your back long, like you're wrapping a tall present."},
+ {t:"Snowball Toss",i:"snow",m:9,r:3,f:"Arms and cardio",s:"No snow needed",x:[["Underarm snowball toss","10 each arm","Scoop down and throw an imaginary snowball upward."],["Overhead press","10","Push both hands to the sky, lower to shoulders."],["Forward punches","20","Easy pace, keep a slight bend in your elbows."],["Rest","30 seconds","Sip some water."]],tip:"Hold two soup cans if you want a little extra."},
+ {t:"Rest and Restore",i:"candle",m:8,r:1,f:"Recovery",s:"A day for breathing and softness",x:[["Box breathing","2 minutes","Breathe in for 4, hold 4, out 4, hold 4."],["Standing cat-cow","8","Hands on thighs, round your back, then gently arch."],["Child's pose or seated fold","1 minute","On the floor or bed, or seated with your chest on your thighs."],["Gentle neck circles","3 each way","Half circles only, chin sweeping across your chest."]],tip:"Light a candle, dim the lights. This counts as a workout."},
+ {t:"Jingle Bell Steps",i:"bell",m:10,r:3,f:"Easy cardio",s:"A tiny dance class",x:[["Step touch","1 minute","Add a clap on each tap if you're feeling jolly."],["Grapevine","1 minute","Step to the side, cross behind, step, tap. Then go back."],["Knee lifts","30 seconds","Alternate knees, arms swinging."],["Rest","30 seconds","Jingle your hands, shake it out."]],tip:"Play the same song every time you do this one."},
+ {t:"Frosty Core",i:"snow",m:9,r:2,f:"Core",s:"Lying down, done slowly",x:[["Pelvic tilts","10","On your back, knees bent. Flatten your lower back into the floor, then relax."],["Glute bridge","8","Squeeze your glutes, lift your hips a little, lower slowly."],["Alternating knee lifts","8 each","On your back, slowly bring one knee toward your chest at a time."],["Knee drops","6 each side","Knees together, let them lean gently side to side."]],tip:"Do these on a bed if the floor feels too far away."},
+ {t:"Sleigh Ride Arms",i:"bell",m:9,r:2,f:"Arms and shoulders",s:"Hold the reins",x:[["Arm circles","10 each way","Arms out to the side, slow and controlled."],["Wall angels","8","Back to the wall, slide your arms up and down like a goalpost."],["Overhead triceps reach","8 each arm","Reach up, bend the elbow behind your head, straighten."],["Rowing the sleigh","15","Reach forward, pull your elbows back and squeeze."]],tip:"Use water bottles for a tiny bit of weight."},
+ {t:"Tree-Trimming Lunges",i:"tree",m:10,r:2,f:"Legs",s:"Supported lunges and reaches",x:[["Supported reverse lunge","6 each leg","Hold a chair, step back, bend a little, step in. Small range is fine."],["Side step-out","8 each side","Step wide, bend that knee slightly, come back."],["Calf raises","12","Hold the chair, up and down."],["Reach-down reach-up","8","Bend to touch your knees or shins, then reach to the star on top."]],tip:"Keep the front knee over your toes and the depth shallow."},
+ {t:"Hot Cocoa Walk",i:"mug",m:15,r:1,f:"Walking",s:"An easy walk, then a treat",x:[["Easy walk","15 minutes","Outside to look at lights, or around the house."],["Look up","Whole walk","Spot three decorations and tell your friends about the best one."]],tip:"Bring a friend or call one while you walk."},
+ {t:"Mitten Mobility",i:"mitten",m:7,r:1,f:"Hands, wrists and neck",s:"Desk-friendly, coat-optional",x:[["Wrist circles","10 each way","Slow and loose."],["Finger spreads","10","Make a fist, then spread your fingers wide."],["Prayer stretch","20 seconds","Palms together at your chest, lower them slowly."],["Shoulder shrugs","10","Lift up, hold, let them drop."],["Chin tucks","8","Gently draw your chin back, like making a double chin."]],tip:"Great to do at your desk between gift orders."},
+ {t:"North Star Plank",i:"star",m:9,r:2,f:"Core and back",s:"Planks against the wall",x:[["Wall plank","20 seconds","Forearms on the wall, step back, body in a straight line."],["Bird dog","5 each side","On hands and knees, reach one arm forward and the opposite leg back."],["Lying back extension","6","Face down, lift your chest just a little, lower."],["Child's pose","30 seconds","Sink back and breathe."]],tip:"Shake when you plank? That's normal. Keep it short."},
+ {t:"Nutcracker March",i:"bell",m:10,r:3,f:"Easy cardio",s:"Stand tall, march proud",x:[["Tall march","1 minute","Straight back, swing your arms like a toy soldier."],["Slow butt kicks","30 seconds","Gently bring a heel toward your seat, alternating."],["Toe taps on a step","30 seconds","Tap the bottom stair or a book, alternating feet."],["Rest","30 seconds","Salute and breathe."]],tip:"Hold the banister for the toe taps."},
+ {t:"Holly Hips",i:"gift",m:10,r:2,f:"Hips and glutes",s:"On the floor or the bed",x:[["Glute bridge","10","Lift your hips gently and squeeze at the top."],["Clamshells","8 each side","Lying on your side, knees bent, open your top knee like a clam."],["Side leg raise","8 each side","Lying on your side, lift your top leg a little."],["Figure-four stretch","30 seconds each","On your back, ankle over the opposite knee, pull gently."]],tip:"Slow is the point today."},
+ {t:"Solstice Stretch",i:"candle",m:12,r:1,f:"Full-body flexibility",s:"The longest night gets the longest stretch",x:[["Reach and sway","1 minute","Arms overhead, sway like a tree in the wind."],["Forward fold","30 seconds","Knees soft."],["Low lunge (supported)","30 seconds each","Knee down on a cushion, hips forward."],["Seated spinal twist","30 seconds each","Sit tall, turn to look over one shoulder."],["Lying full-body stretch","1 minute","On your back, reach your arms and toes far apart."]],tip:"Turn on the fairy lights and turn off the big light."},
+ {t:"Elf Shuffle",i:"ginger",m:10,r:3,f:"Easy cardio",s:"Light on your feet",x:[["Side shuffle","30 seconds","Two steps right, two steps left, small and bouncy (or just step)."],["Step back and reach","10 total","Step one foot back while reaching both arms up."],["Toe touches","10 total","Kick a foot gently forward and tap it with the opposite hand."],["Rest","30 seconds","Elves need breaks too."]],tip:"Make the steps tiny if your knees grumble."},
+ {t:"Present Lifts",i:"gift",m:10,r:2,f:"Everyday strength",s:"Lift things the smart way",x:[["Squat to lift","8","Hold a light box or bag, bend knees, lift it to your waist, lower it."],["Farmer carry","2 trips across the room","Carry a bag in each hand, walk tall."],["Overhead shelf press","8","Lift a light object from shoulder height up to a high shelf and back."],["Hug a present","8","Hold an object at your chest, twist slowly side to side."]],tip:"Practise for carrying all those shopping bags."},
+ {t:"Christmas Eve Calm",i:"candle",m:10,r:1,f:"Relaxation",s:"Wind down before the big day",x:[["Belly breathing","2 minutes","Hand on belly, breathe so your hand rises and falls."],["Legs up the wall","3 minutes","Lie down, scoot your seat toward the wall, legs resting up."],["Gentle body scan","3 minutes","Notice and soften each part from toes to head."],["Gratitude","1 minute","Think of one friend who did this calendar with you."]],tip:"Do this right before bed."},
+ {t:"Merry Mover",i:"star",m:12,r:1,f:"Joyful movement",s:"Christmas Day: dance, stretch, celebrate",x:[["Kitchen dance party","2 songs","Any style, any speed. Silly counts."],["Big reach to the star","8","Reach both arms up as high as you can, then hug yourself."],["Easy walk after dinner","5 to 10 minutes","Bring whoever is around."],["Gratitude stretch","1 minute","Stand tall, open your arms wide, breathe out a thank-you."]],tip:"You did twenty-five days. That's a gift to yourself."}
+];
+const LAYOUT={1:"t",6:"w",8:"w",12:"w",15:"t",18:"t",20:"w",24:"w",25:"b"};
+const ORDER=[7,18,3,25,12,1,21,9,15,4,23,16,10,5,20,13,2,24,8,19,14,11,22,6,17];
+const PAPER=[["#b3202f","#e9bd55"],["#1d5e3a","#e9bd55"],["#f4e7c9","#b3202f","#b3202f55"],["#24477a","#f4e7c9"],["#7c1622","#f4e7c9"],["#2c6e49","#f4e7c9"]];
+const KEY="gentle-advent-2026";
+let st={opened:[],done:[],peek:false};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const now=new Date(),mo=now.getMonth(),dd=now.getDate();
+const today=mo===11?dd:0;
+const avail=()=>st.peek?25:(mo===11?Math.min(dd,25):mo===10?0:25);
+const $=id=>document.getElementById(id);
+const grid=$("grid");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+grid.innerHTML=ORDER.map((d,k)=>{const w=W[d-1],p=PAPER[k%PAPER.length];
+ return `<button type="button" class="door ${LAYOUT[d]||""}" data-d="${d}" style="--p:${p[0]};--n:${p[1]};${p[2]?"--perf:"+p[2]:""}">
+ <span class="inside"><svg viewBox="0 0 24 24"><use href="#i-${w.i}"/></svg><b>${esc(w.t)}</b><small>${w.m} min</small></span>
+ <span class="flap"><span class="ff"><span class="num">${d}</span></span><span class="fb"></span></span></button>`}).join("");
+
+function paint(){
+ const a=avail();
+ for(const b of grid.children){const d=+b.dataset.d,w=W[d-1],op=st.opened.includes(d)&&d<=a;
+  b.classList.toggle("open",op);b.classList.toggle("locked",d>a);b.classList.toggle("today",d===today&&!op);
+  b.classList.toggle("done",st.done.includes(d));
+  b.setAttribute("aria-label",d>a?`Day ${d}, locked until December ${d}`:op?`Day ${d}: ${w.t}. Show details`:`Open door ${d}`)}
+ $("dots").innerHTML=Array.from({length:25},(_,i)=>`<i class="${st.done.includes(i+1)?"d":st.opened.includes(i+1)?"o":""}" title="Day ${i+1}"></i>`).join("");
+ $("ptxt").textContent=`${st.opened.length} of 25 doors opened · ${st.done.length} workouts done`;
+ $("peek").textContent=st.peek?"Back to one day at a time":"Peek at every day";
+}
+let tt;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+
+grid.addEventListener("click",e=>{const b=e.target.closest(".door");if(!b)return;const d=+b.dataset.d;
+ if(d>avail()){b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");toast(mo===10?`The calendar starts December 1st. No peeking!`:`Door ${d} opens on December ${d}. No peeking!`);return}
+ if(!st.opened.includes(d)){st.opened.push(d);save();paint();return}
+ show(d)});
+
+const dlg=$("dlg");let cur=1;
+function show(d){cur=d;const w=W[d-1],p=PAPER[ORDER.indexOf(d)%PAPER.length][0];
+ $("dh").style.setProperty("--p",p==="#f4e7c9"?"#b3202f":p);
+ $("dn").textContent=d;$("dt").textContent=w.t;$("ds").textContent=w.s;
+ $("dc").innerHTML=[`About ${w.m} min`,w.r>1?`${w.r} rounds`:"1 round",w.f,"Low energy"].map(c=>`<span>${esc(c)}</span>`).join("");
+ $("de").innerHTML=w.x.map(x=>`<li><div class="row">${esc(x[0])}<span>${esc(x[1])}</span></div><small>${esc(x[2])}</small></li>`).join("");
+ $("dtip").textContent="Tip: "+w.tip;
+ const dn=st.done.includes(d);$("ddone").textContent=dn?"Done! Tap to undo":"Mark as done";$("ddone").classList.toggle("done-on",dn);
+ const a=avail();$("dprev").disabled=d<=1;$("dnext").disabled=d>=a;
+ $("dprev").style.opacity=d<=1?.4:1;$("dnext").style.opacity=d>=a?.4:1;
+ if(!dlg.open)dlg.showModal()}
+$("dx").onclick=()=>dlg.close();
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+$("ddone").onclick=()=>{const i=st.done.indexOf(cur);if(i<0){st.done.push(cur);toast("Nice work! Another door down.")}else st.done.splice(i,1);save();paint();show(cur)};
+const go=n=>{if(n<1||n>avail())return;if(!st.opened.includes(n)){st.opened.push(n);save();paint()}show(n)};
+$("dprev").onclick=()=>go(cur-1);$("dnext").onclick=()=>go(cur+1);
+dlg.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
+$("peek").onclick=()=>{st.peek=!st.peek;save();paint();toast(st.peek?"All doors unlocked. Open them whenever you like.":"Back to one door a day.")};
+
+/* stars and moon printed on the card */
+const sky=$("sky");let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+sky.setAttribute("viewBox","0 0 1000 1000");
+sky.innerHTML=
+ Array.from({length:90},()=>`<circle cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*1000).toFixed(0)}" r="${(rnd()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.3).toFixed(2)}"/>`).join("");
+
+/* gentle snowfall */
+const cv=$("snow"),cx=cv.getContext("2d"),card=$("card");let fl=[],raf;
+function size(){cv.width=card.clientWidth;cv.height=card.clientHeight;fl=Array.from({length:Math.round(cv.width/14)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+.8,v:Math.random()*.5+.25,o:Math.random()*6}))}
+const ro=new ResizeObserver(size);ro.observe(card);
+function tick(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="#ffffffcc";
+ for(const f of fl){f.y+=f.v;f.x+=Math.sin(t/1500+f.o)*.3;if(f.y>cv.height){f.y=-4;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+ raf=requestAnimationFrame(tick)}
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)raf=requestAnimationFrame(tick);
+
+paint();
+}
+</script>
+</body>
+</html>
