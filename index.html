@@ -99,6 +99,16 @@ ol.ex small{display:block;font-size:14px;color:#5a4a3c}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sets label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 10px;border-radius:99px;background:#efe3c8;font-size:14px;font-weight:700;cursor:pointer;user-select:none}
 .sets input{width:22px;height:22px;accent-color:#1d5e3a;margin:0;cursor:pointer}
+.tm{display:flex;align-items:center;gap:6px;margin-top:8px}
+.tmr{--p:0%;flex:1;min-height:48px;border:2px solid #1d5e3a;border-radius:99px;padding:6px 16px;font:inherit;font-weight:800;font-size:16px;color:#1d5e3a;cursor:pointer;
+ background:linear-gradient(90deg,#cfe6d4 var(--p),#fff8ea var(--p));display:flex;justify-content:space-between;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.tmr b{font-size:22px;letter-spacing:.02em}
+.tmr.run{color:#fff;border-color:#b3202f;background:linear-gradient(90deg,#8e1824 var(--p),#b3202f var(--p))}
+.tmr.rest{color:#1d3f6e;border-color:#1d3f6e;background:linear-gradient(90deg,#c9d9f0 var(--p),#eef3fb var(--p))}
+.tmr.end{animation:tpop .5s 2}
+.tmr:focus-visible,.tstop:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tstop{min-width:48px;min-height:48px;border-radius:50%;border:2px solid #cdbb97;background:#fff8ea;color:#5a4a3c;font-size:18px;font-weight:800;cursor:pointer}
+@keyframes tpop{50%{transform:scale(1.04)}}
 .sets label:has(input:checked){background:#cfe6d4;color:#1d5e3a}
 .sets label:has(input:focus-visible){outline:3px solid var(--gold)}
 .pbar{height:10px;background:#efe3c8;border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:#1d5e3a;transition:width .3s}
@@ -291,7 +301,7 @@ function show(d){cur=d;armed=false;const w=wk(d),p=PAPER[ORDER.indexOf(d)%PAPER.
  $("dh").style.setProperty("--p",w.h?"#5a0f19":p==="#f4e7c9"?"#b3202f":p);
  $("dn").textContent=d;$("dt").textContent=w.t;$("ds").textContent=w.s;
  $("dc").innerHTML=[w.h?["Challenge day","hc"]:["Everyday",""],[`About ${w.m} min`,""],[r>1?`${r} rounds`:"1 round",""],[w.f,""],["No equipment",""]].map(c=>`<span class="${c[1]}">${esc(c[0])}</span>`).join("");
- $("de").innerHTML=w.x.map((x,e)=>`<li><div class="row">${esc(x[0])}<span>${esc(x[1])}</span></div><small>${esc(x[2])}</small>${isRest(x)?"":`<div class="sets">${Array.from({length:r},(_,k)=>{const id=e*r+k;return `<label><input type="checkbox" data-i="${id}"${got.has(id)?" checked":""}>${r>1?`Round ${k+1}`:"Done"}</label>`}).join("")}</div>`}</li>`).join("");
+ $("de").innerHTML=w.x.map((x,e)=>`<li><div class="row">${esc(x[0])}<span>${esc(x[1])}</span></div><small>${esc(x[2])}</small>${dur(x[1])?`<div class="tm"><button class="tmr" type="button" data-e="${e}"><span>${isRest(x)?"Start rest timer":"Start timer"}</span><b>${clock(dur(x[1]).s)}</b></button><button class="tstop" type="button" data-e="${e}" hidden aria-label="Stop timer">✕</button></div>`:""}${isRest(x)?"":`<div class="sets">${Array.from({length:r},(_,k)=>{const id=e*r+k;return `<label><input type="checkbox" data-i="${id}"${got.has(id)?" checked":""}>${r>1?`Round ${k+1}`:"Done"}</label>`}).join("")}</div>`}</li>`).join("");
  $("dtip").textContent="Tip: "+w.tip;
  const dn=st.done.includes(d);$("ddone").textContent=dn?"Done! Tap to undo":"Mark whole day done";$("ddone").classList.toggle("done-on",dn);
  swapUI();bar();
@@ -305,10 +315,47 @@ $("de").addEventListener("change",e=>{const i=+e.target.dataset.i,k=pkey(cur),a=
  const T=total(wk(cur));
  if(a.length>=T&&!st.done.includes(cur)){st.done.push(cur);toast("Every set done. Nice work!");sfx.done();burst(dlg.querySelector(".dh"),1);$("ddone").textContent="Done! Tap to undo";$("ddone").classList.add("done-on")}
  save();paint();bar()});
+/* countdown timer for moves measured in seconds or minutes */
+function dur(a){const m=/(?:(\d+)\s*×\s*)?(\d+)\s*(second|minute)s?/i.exec(a);if(!m)return null;
+ return{s:+m[2]*(/^m/i.test(m[3])?60:1),reps:m[1]?+m[1]:/each/i.test(a)?2:1,sides:!m[1]&&/each/i.test(a)}}
+const clock=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+let tmr=null,wl=null;
+function beep(f,len=.15,vol=.3){if(!on())return;duck(1);const t=ac.currentTime;osc("sine",f,f,t,len,vol);bell(f*2,t,.06,.4)}
+function chime(){if(!on())return;duck(2);const t=ac.currentTime;harp(t,["C6","E6","G6","C7"],.08,.16);sleigh(t,10,.4,.08)}
+function tUI(){if(!tmr)return;const b=$("de").querySelector(`.tmr[data-e="${tmr.e}"]`);if(!b)return;
+ const now=tmr.paused||Date.now(),ph=tmr.q[tmr.i],left=Math.max(0,Math.ceil((ph.end-now)/1000)),done=ph.len?1-(ph.end-now)/(ph.len*1000):0;
+ const x=$("de").querySelector(`.tstop[data-e="${tmr.e}"]`);if(x)x.hidden=false;
+ b.className="tmr "+(ph.kind==="go"?"run":"rest");b.style.setProperty("--p",(Math.min(1,Math.max(0,done))*100).toFixed(1)+"%");
+ b.firstChild.textContent=(tmr.paused?"Paused · ":"")+ph.label;b.lastChild.textContent=ph.kind==="ready"?left:clock(left);b.setAttribute("aria-label",ph.label+" "+left+" seconds left"+(tmr.paused?", paused. Tap to resume":". Tap to pause"))}
+function tStop(keep){if(!tmr)return;clearInterval(tmr.iv);const e=tmr.e;tmr=null;if(wl){wl.release().catch(()=>{});wl=null}
+ const b=$("de").querySelector(`.tmr[data-e="${e}"]`),x=$("de").querySelector(`.tstop[data-e="${e}"]`);
+ if(b&&!keep){const w=wk(cur),d=dur(w.x[e][1]);b.className="tmr";b.style.setProperty("--p","0%");b.firstChild.textContent=isRest(w.x[e])?"Start rest timer":"Start timer";b.lastChild.textContent=clock(d.s);b.removeAttribute("aria-label")}
+ if(x)x.hidden=true}
+function tStart(e){tStop();const w=wk(cur),d=dur(w.x[e][1]),rest=isRest(w.x[e]),q=[];
+ if(!rest)q.push({kind:"ready",len:3,label:"Get ready"});
+ for(let k=0;k<d.reps;k++){if(k)q.push({kind:"rest",len:d.sides?5:10,label:d.sides?"Switch sides":"Quick break"});
+  q.push({kind:rest?"rest":"go",len:d.s,label:rest?"Resting":d.sides?(k?"Second side":"First side"):d.reps>1?`Hold ${k+1} of ${d.reps}`:"Go!"})}
+ tmr={e,q,i:0,paused:false,last:-1};tmr.q[0].end=Date.now()+tmr.q[0].len*1000;
+ $("de").querySelector(`.tstop[data-e="${e}"]`).hidden=false;
+ if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>wl=l).catch(()=>{});
+ audio();beep(660);tmr.iv=setInterval(tTick,200);tUI()}
+function tTick(){if(!tmr||tmr.paused)return;const ph=tmr.q[tmr.i],left=Math.ceil((ph.end-Date.now())/1000);
+ if(left!==tmr.last&&left>0&&left<=3){beep(660,.12,.22)}tmr.last=left;
+ if(left<=0){tmr.i++;tmr.last=-1;
+  if(tmr.i>=tmr.q.length){const e=tmr.e,b=$("de").querySelector(`.tmr[data-e="${e}"]`);chime();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+   tStop(true);if(b){b.className="tmr end";b.style.setProperty("--p","100%");b.firstChild.textContent="Time! Tap to go again";b.lastChild.textContent="0:00"}
+   const box=$("de").querySelector(`li:nth-child(${e+1}) .sets input:not(:checked)`);if(box){box.checked=true;box.dispatchEvent(new Event("change",{bubbles:true}))}return}
+  const n=tmr.q[tmr.i];n.end=Date.now()+n.len*1000;n.kind==="go"?beep(990,.35,.3):beep(520,.25,.25);if(navigator.vibrate)navigator.vibrate(120)}
+ tUI()}
+$("de").addEventListener("click",e=>{const s=e.target.closest(".tstop");if(s){tStop();return}
+ const b=e.target.closest(".tmr");if(!b)return;const i=+b.dataset.e;
+ if(tmr&&tmr.e===i){if(tmr.paused){const add=Date.now()-tmr.paused;tmr.q[tmr.i].end+=add;tmr.paused=false}else tmr.paused=Date.now();tUI()}
+ else tStart(i)});
+dlg.addEventListener("close",()=>tStop());
 $("dswap").onclick=()=>{if(swapped(cur)||swapsLeft()<=0)return;
  if(!armed){armed=true;swapUI();return}
  st.swaps[cur]=Object.keys(st.swaps).length;const i=st.done.indexOf(cur);if(i>=0)st.done.splice(i,1);
- sfx.whoosh();save();paint();show(cur);toast(`Swapped! ${swapsLeft()} easy swap${swapsLeft()===1?"":"s"} left.`)};
+ tStop();sfx.whoosh();save();paint();show(cur);toast(`Swapped! ${swapsLeft()} easy swap${swapsLeft()===1?"":"s"} left.`)};
 $("dx").onclick=$("dclose").onclick=()=>dlg.close();
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 $("ddone").onclick=()=>{const i=st.done.indexOf(cur);if(i<0){st.done.push(cur);toast("Nice work! Another door down.");sfx.done();burst($("ddone"),1)}else st.done.splice(i,1);save();paint();const y=dlg.querySelector(".db").scrollTop;show(cur);dlg.querySelector(".db").scrollTop=y};
